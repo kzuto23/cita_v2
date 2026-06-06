@@ -1,0 +1,130 @@
+
+<style>
+  .app {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    text-align: center;
+    padding: 40px 20px;
+    min-height: 420px;
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .heart-float {
+    position: absolute;
+    bottom: -10px;
+    font-size: 20px;
+    animation: floatUp 5s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 1; }
+    100% { transform: translateY(-115%) scale(1.8); opacity: 0; }
+  }
+  .screen { display: none; animation: fade 0.6s ease; }
+  @keyframes fade { from{opacity:0} to{opacity:1} }
+  .active { display: block; }
+  .app h1 { color: #b5003a; font-size: 1.6rem; margin-bottom: 24px; }
+  .app h2 { color: #b5003a; font-size: 1.3rem; margin-bottom: 20px; }
+  .dbtn {
+    padding: 12px 25px; font-size: 1.1rem;
+    border: none; border-radius: 10px;
+    cursor: pointer; margin: 10px; transition: 0.3s;
+  }
+  .yes { background: #ff6b81; color: white; }
+  .yes:hover { background: #ff4757; }
+  .no { background: #ced6e0; color: #333; }
+  .option {
+    display: block; background: white;
+    padding: 15px; margin: 10px auto; width: 60%;
+    border-radius: 12px; cursor: pointer;
+    font-size: 1.2rem; transition: 0.3s;
+    border: none; text-align: center;
+  }
+  .option:hover { background: #ffe0e6; }
+  input[type="date"], input[type="time"] {
+    padding: 8px 12px; border-radius: 8px;
+    border: 1px solid #ccc; font-size: 1rem; margin: 6px 0;
+  }
+  .msg-error { color: #c0392b; font-size: 0.9rem; margin-top: 8px; }
+</style>
+
+<div class="app" id="app">
+  <div id="s1" class="screen active">
+    <h1>¿Quieres tener una cita conmigo? ❤️</h1>
+    <button class="dbtn yes" onclick="goTo(2)">Sí</button>
+    <button class="dbtn no" id="noBtn">No</button>
+  </div>
+  <div id="s2" class="screen">
+    <h2>Elige el día y la hora</h2>
+    <input type="date" id="fecha"><br><br>
+    <input type="time" id="hora"><br><br>
+    <p class="msg-error" id="errMsg" style="display:none">Por favor elige una fecha y una hora.</p>
+    <button class="dbtn yes" onclick="validateScreen2()">Continuar</button>
+  </div>
+  <div id="s3" class="screen">
+    <h2>¿Qué te gustaría hacer?</h2>
+    <button class="option" onclick="selectPlan('Salir a comer')">🍽️ Salir a comer</button>
+    <button class="option" onclick="selectPlan('Picnic')">🧺 Tener un picnic</button>
+    <button class="option" onclick="selectPlan('Piscina')">🏊 Piscina</button>
+    <button class="option" onclick="selectPlan('Película')">🎬 Ver una película</button>
+  </div>
+  <div id="s4" class="screen">
+    <h1>¿Lista para conocer al amor de tu vida? ❤️</h1>
+    <button class="dbtn yes" onclick="sendWhatsApp()">💬 Enviar por WhatsApp</button>
+  </div>
+</div>
+
+<script>
+  let fechaSeleccionada = "", horaSeleccionada = "", planSeleccionado = "";
+
+  function goTo(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('s'+n).classList.add('active');
+  }
+
+  function validateScreen2() {
+    const fecha = document.getElementById('fecha').value;
+    const hora = document.getElementById('hora').value;
+    const err = document.getElementById('errMsg');
+    if (!fecha || !hora) { err.style.display = 'block'; return; }
+    err.style.display = 'none';
+    fechaSeleccionada = fecha;
+    horaSeleccionada = hora;
+    goTo(3);
+  }
+
+  function selectPlan(plan) {
+    planSeleccionado = plan;
+    goTo(4);
+  }
+
+  function sendWhatsApp() {
+    const msg = `Hola amor, ya elegí mi cita:%0A%0ADía: ${fechaSeleccionada}%0AHora: ${horaSeleccionada}%0APlan: ${planSeleccionado}%0A%0AEstoy lista para conocer al amor de mi vida ❤️`;
+    window.open('https://wa.me/5353196797?text=' + msg, '_blank');
+  }
+
+  const noBtn = document.getElementById('noBtn');
+  function escapeNo() {
+    const app = document.getElementById('app');
+    const maxX = app.offsetWidth - noBtn.offsetWidth - 20;
+    const maxY = app.offsetHeight - noBtn.offsetHeight - 20;
+    noBtn.style.position = 'absolute';
+    noBtn.style.left = Math.max(10, Math.random() * maxX) + 'px';
+    noBtn.style.top = Math.max(10, Math.random() * maxY) + 'px';
+  }
+  noBtn.addEventListener('mouseover', escapeNo);
+  noBtn.addEventListener('click', escapeNo);
+
+  function spawnHeart() {
+    const app = document.getElementById('app');
+    const h = document.createElement('div');
+    h.className = 'heart-float';
+    h.textContent = '❤️';
+    h.style.left = Math.random() * 90 + '%';
+    h.style.animationDuration = (3 + Math.random() * 3) + 's';
+    app.appendChild(h);
+    setTimeout(() => h.remove(), 6500);
+  }
+  setInterval(spawnHeart, 500);
+</script>
